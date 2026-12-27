@@ -7,26 +7,14 @@ if (document.body.dataset.go && mine !== 'en' && !q.has('en')) location.replace(
 
 // Страница для ссылок из писем и приглашений
 const code = /^join\/([A-Za-z0-9]{6})\/?$/.exec(path)?.[1]?.toUpperCase(), hash = q.get('token_hash');
-const mail = path === 'code' ? /^#(\d{6})$/.exec(location.hash)?.[1] : undefined;
-const to = mail ? `code#${mail}` : code ? `join/${code}` : /^(reset|email)$/.test(path) && hash ? `${path}?token_hash=${encodeURIComponent(hash)}` : '';
+const to = code ? `join/${code}` : /^(reset|email)$/.test(path) && hash ? `${path}?token_hash=${encodeURIComponent(hash)}` : '';
 if (all('[data-lang]').length) {
   document.documentElement.lang = mine;
   all('[data-lang]').forEach((e) => { e.hidden = e.dataset.lang !== mine; });
   all('[data-link]').forEach((e) => { e.hidden = !to && !/^(reset|email|open)$/.test(path); });
   all('[data-lost]').forEach((e) => { e.hidden = !!to || /^(reset|email|open)$/.test(path); });
   all('[data-open]').forEach((e) => { e.href = `dogilogi://${to}`; });
-  all('[data-code]').forEach((e) => { e.textContent = mail ?? code ?? ''; e.hidden = !mail && !code; });
-  // без нажатия копировать разрешают не все браузеры, поэтому пробуем сразу, а кнопка остаётся
-  const copied = () => { all('[data-head]').forEach((e) => { e.textContent = e.dataset.ok; }); all('[data-copy]').forEach((e) => { e.querySelector('span').textContent = e.dataset.ok; }); };
-  const byHand = () => { const f = document.createElement('textarea'); f.value = mail; f.readOnly = true; f.style.cssText = 'position:fixed;opacity:0'; document.body.append(f); f.select(); const ok = document.execCommand('copy'); f.remove(); return ok; };
-  const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(mail) : Promise.reject()).then(copied);
-  if (mail) {
-    copy().catch(() => {});
-    all('[data-copy]').forEach((e) => e.addEventListener('click', () => copy().catch(() => { if (byHand()) copied(); })));
-    addEventListener('hashchange', () => location.reload());
-  }
-  // приложение живёт на телефоне, на компьютере кнопка «Открыть» ничего не откроет
-  all('[data-phone]').forEach((e) => { e.hidden = !/Android|iPhone|iPad/.test(navigator.userAgent); });
+  all('[data-code]').forEach((e) => { e.textContent = code ?? ''; e.hidden = !code; });
 }
 
 // Карточка задачи: нажал на морду — отметил, нажал ещё раз — снял
