@@ -22,10 +22,9 @@ const task = document.querySelector('.task');
 if (task) {
   const pets = [...all('.pet')], log = task.querySelector('.log'), title = task.querySelector('h2'), seen = document.querySelector('.seen');
   const line = (who, name, time, color) => { const s = document.createElement('span'); s.style.setProperty('--who', color); s.textContent = `${who} · ${name}, ${time}`; return s; };
-  const at = new Map([[pets[0], '18:35']]), vera = pets[0];
-  const say = (text, who = 'mark') => { seen.querySelector('span').textContent = text; seen.querySelectorAll('[data-by]').forEach((e) => { e.hidden = e.dataset.by !== who; }); };
+  const at = new Map([[pets[0], '18:35']]), mate = pets[0], say = (text) => { seen.querySelector('span').textContent = text; };
   const draw = () => {
-    const n = at.size, by = (p) => (p === vera ? [task.dataset.vera, 'var(--vera)'] : [task.dataset.you, 'var(--nina)']);
+    const n = at.size, by = (p) => (p === mate ? [task.dataset.mate, 'var(--mate)'] : [task.dataset.you, 'var(--you)']);
     pets.forEach((p) => { p.setAttribute('aria-pressed', String(at.has(p))); if (at.has(p)) p.style.setProperty('--who', by(p)[1]); });
     task.querySelector('.n').textContent = `${n}/3`;
     title.textContent = n === 3 ? task.dataset.done : task.dataset.title;
@@ -33,7 +32,7 @@ if (task) {
     say(n > 1 ? task.dataset.seen : task.dataset.hint);
   };
   pets.forEach((p) => p.addEventListener('click', () => {
-    if (p === vera) { say(task.dataset.busy, 'vera'); return; }
+    if (p === mate) { say(task.dataset.busy); return; }
     if (at.has(p)) at.delete(p); else at.set(p, new Date().toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit', hour12: false }));
     draw();
   }));
